@@ -106,6 +106,9 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
               <x-import component-from-global-scope="UntitledMobile.GroupBand" label="Inbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import>
               <sc-for list="{{inGroups}}" as="g" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column">
+                  <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
+                    <div aria-hidden="true" style="height: 8px; margin: 0 -20px; background: var(--color-bg-secondary)"></div>
+                  </sc-if>
                   <div role="heading" aria-level="3" class="text-sm font-semibold" style="padding: {{g.pad}} 0 4px; color: var(--color-text-tertiary)">{{g.label}}</div>
                   <div class="arow" style="display: flex; flex-direction: column">
                     <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
@@ -119,6 +122,9 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
               <x-import component-from-global-scope="UntitledMobile.GroupBand" label="Outbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import>
               <sc-for list="{{outGroups}}" as="g" hint-placeholder-count="2">
                 <div style="display: flex; flex-direction: column">
+                  <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
+                    <div aria-hidden="true" style="height: 8px; margin: 0 -20px; background: var(--color-bg-secondary)"></div>
+                  </sc-if>
                   <div role="heading" aria-level="3" class="text-sm font-semibold" style="padding: {{g.pad}} 0 4px; color: var(--color-text-tertiary)">{{g.label}}</div>
                   <div class="arow" style="display: flex; flex-direction: column">
                     <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
@@ -173,7 +179,7 @@ class Component extends DCLogic {
     const I = (window.UntitledUI && window.UntitledUI.Icons) || {};
     const dead = () => this.toast('Not part of this prototype');
     const groups = (spec) => spec.map(([label, rows], gi) => ({
-      label, pad: gi === 0 ? '16px' : '20px',
+      label, pad: '16px', gap: gi > 0,
       rows: rows.map(([l, ic], i) => ({ label: l, icon: I[ic], divider: i < rows.length - 1, go: dead }))
     }));
     const inGroups = groups([
