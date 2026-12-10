@@ -30,7 +30,7 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
 .qa-btn .qa-ic{transition:filter 150ms ease-out}
 .qa-btn.is-pressed .qa-ic{filter:brightness(.85);transition:none}
 @media (prefers-reduced-motion: reduce){.arow button,.qa-btn .qa-ic{transition:none}}
-.arow button:focus-visible,.qa-btn:focus-visible,.tab-btn:focus-visible,.nav-btn:focus-visible,.fab:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.arow button:focus-visible,.qa-btn:focus-visible,.nav-btn:focus-visible,.fab:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 .scroll>*{flex-shrink:0}
 </style>
 </helmet>
@@ -78,8 +78,8 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
       <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Actions" size="full" padding="0" on-close="{{closeSheet}}">
         <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; font-family: Inter, sans-serif">
 
-          <!-- Fixed top: quick actions + direction switch -->
-          <div style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 12px">
+          <!-- Fixed top: quick actions -->
+          <div style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 16px">
             <div style="display: flex; gap: 8px">
               <button type="button" class="qa-btn text-sm font-medium" onClick="{{quick.scan}}" style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); cursor: pointer">
                 <span class="qa-ic shadow-xs-skeuomorphic" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-brand-solid); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
@@ -92,18 +92,12 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
                 </span>Find
               </button>
             </div>
-            <!-- Same segmented control as the Pickup Queue tabs (44pt halves); here it jumps to a part of the list and follows the scroll -->
-            <div role="group" aria-label="Jump to" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: rgba(118, 118, 128, 0.12)">
-              <sc-for list="{{dirs}}" as="t" hint-placeholder-count="2">
-                <button type="button" class="tab-btn text-sm font-semibold" aria-pressed="{{t.sel}}" onClick="{{t.go}}" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; border-radius: 9px; background: {{t.bg}}; box-shadow: {{t.shadow}}; font-family: inherit; color: {{t.color}}; cursor: pointer">{{t.label}}</button>
-              </sc-for>
-            </div>
           </div>
 
-          <!-- One scrolling list: Inbound, then Outbound. The switch above follows the scroll (anchor), and tapping it jumps. -->
-          <div class="scroll" ref="{{scrollRef}}" onScroll="{{onScroll}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; position: relative; display: flex; flex-direction: column; padding: 0 20px 46px">
+          <!-- One scrolling list: Inbound, then Outbound. Each band pins to the top while you scroll its part; the next band pushes it up. -->
+          <div class="scroll" ref="{{scrollRef}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; position: relative; display: flex; flex-direction: column; padding: 0 20px 46px">
             <div style="display: flex; flex-direction: column">
-              <x-import component-from-global-scope="UntitledMobile.GroupBand" label="Inbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import>
+              <div style="position: sticky; top: 0; z-index: 2"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Inbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
               <sc-for list="{{inGroups}}" as="g" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column">
                   <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
@@ -119,7 +113,7 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
               </sc-for>
             </div>
             <div ref="{{outRef}}" style="display: flex; flex-direction: column; margin-top: 24px">
-              <x-import component-from-global-scope="UntitledMobile.GroupBand" label="Outbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import>
+              <div style="position: sticky; top: 0; z-index: 2"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Outbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
               <sc-for list="{{outGroups}}" as="g" hint-placeholder-count="2">
                 <div style="display: flex; flex-direction: column">
                   <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
@@ -155,10 +149,10 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: false, dir: 'in', toast: null };
+    this.state = { open: false, toast: null };
   }
   componentDidMount() { this.installPress(); }
-  componentWillUnmount() { if (this._pressOff) this._pressOff(); clearTimeout(this._toastT); clearTimeout(this._jumpT); }
+  componentWillUnmount() { if (this._pressOff) this._pressOff(); clearTimeout(this._toastT); }
   // Pressed state for sheet rows and quick actions (mobile rule): on at touch, held ~150ms after release.
   installPress() {
     if (typeof document === 'undefined') return;
@@ -191,35 +185,16 @@ class Component extends DCLogic {
       ['Create', [['Outbound', 'LogOut04'], ['On-campus interoffice', 'Building07'], ['Off-campus interoffice', 'Globe02']]],
       ['Hand off', [['Collect from customer', 'PackageCheck'], ['Ship items', 'Send03']]]
     ]);
-    const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    // Jump: tapping a side scrolls its band to the top of the list. The scroll handler then keeps the switch in step.
-    const jump = (k) => {
-      this.setState({ dir: k });
-      const sc = this._sc; if (!sc) return;
-      const top = k === 'out' && this._out ? this._out.offsetTop : 0;
-      this._jumping = true; clearTimeout(this._jumpT);
-      this._jumpT = setTimeout(() => { this._jumping = false; }, reduce() ? 0 : 600);
-      sc.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' });
-    };
-    const dirs = [['in', 'Inbound'], ['out', 'Outbound']].map(([k, label]) => {
-      const sel = st.dir === k;
-      return { label, sel, bg: sel ? 'var(--color-bg-primary)' : 'transparent', shadow: sel ? '0 3px 8px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04)' : 'none', color: sel ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)', go: () => jump(k) };
-    });
-    // Outbound part is at least one list-height tall, so a jump can bring its band to the top.
+    // Outbound part is at least one list-height tall, so its band can reach the top and pin.
     const fit = () => { if (this._sc && this._out) this._out.style.minHeight = this._sc.clientHeight + 'px'; };
     return {
       open: st.open,
-      dirs, inGroups, outGroups, bleed: 20, indent: 0, lvl: 2,
       scrollRef: (el) => { this._sc = el; if (el) requestAnimationFrame(fit); },
       outRef: (el) => { this._out = el; if (el) requestAnimationFrame(fit); },
-      onScroll: () => {
-        if (this._jumping || !this._sc || !this._out) return;
-        const k = this._sc.scrollTop >= this._out.offsetTop - 8 ? 'out' : 'in';
-        if (k !== this.state.dir) this.setState({ dir: k });
-      },
+      inGroups, outGroups, bleed: 20, indent: 0, lvl: 2,
       quick: { scan: dead, find: dead },
       dead,
-      openSheet: () => this.setState({ open: true, dir: 'in' }),
+      openSheet: () => this.setState({ open: true }),
       closeSheet: () => this.setState({ open: false }),
       toast: st.toast ? { show: true, text: st.toast.text, bottom: st.open ? '46px' : '95px' } : { show: false }
     };
