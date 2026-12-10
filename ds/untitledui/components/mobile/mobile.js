@@ -283,7 +283,7 @@
   function ActionSheetRow(p) {
     var color = p.destructive ? 'var(--color-text-error-primary, #d92d20)' : T.text;
     return h('button', { type: 'button', onClick: p.onPress, onMouseEnter: function (e) { e.currentTarget.style.background = T.bgHover; }, onMouseLeave: function (e) { e.currentTarget.style.background = 'transparent'; }, style: { width: '100%', height: 56, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 0, borderBottom: p.divider === false ? 0 : '1px solid ' + T.border2, background: 'transparent', fontFamily: T.font, fontSize: 16, lineHeight: '24px', fontWeight: 500, color: color, textAlign: 'left', cursor: 'pointer' } },
-      p.icon ? h('span', { style: { color: p.destructive ? color : T.fg4, display: 'flex' } }, icon(p.icon, 20)) : null,
+      p.icon ? h('span', { style: { color: p.destructive ? color : 'var(--color-fg-tertiary, #535862)', display: 'flex' } }, icon(p.icon, 20)) : null,
       h('span', { style: { flex: 1 } }, p.label),
       p.trailing ? h('span', { style: { fontSize: 14, color: T.text3, fontWeight: 400 } }, p.trailing) : null
     );
