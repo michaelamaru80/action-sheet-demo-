@@ -97,7 +97,7 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
           <!-- One scrolling list: Inbound, then Outbound. Each band pins to the top while you scroll its part; the next band pushes it up. -->
           <div class="scroll" ref="{{scrollRef}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; position: relative; display: flex; flex-direction: column; padding: 0 20px 46px">
             <div style="display: flex; flex-direction: column">
-              <div style="position: sticky; top: 0; z-index: 2"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Inbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
+              <div style="position: sticky; top: 0; z-index: 2; box-shadow: 0 -24px 0 0 var(--color-bg-primary)"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Inbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
               <sc-for list="{{inGroups}}" as="g" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column">
                   <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
@@ -113,7 +113,7 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
               </sc-for>
             </div>
             <div ref="{{outRef}}" style="display: flex; flex-direction: column; margin-top: 24px">
-              <div style="position: sticky; top: 0; z-index: 2"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Outbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
+              <div style="position: sticky; top: 0; z-index: 2; box-shadow: 0 -24px 0 0 var(--color-bg-primary)"><x-import component-from-global-scope="UntitledMobile.GroupBand" label="Outbound" bleed="{{bleed}}" indent="{{indent}}" level="{{lvl}}"></x-import></div>
               <sc-for list="{{outGroups}}" as="g" hint-placeholder-count="2">
                 <div style="display: flex; flex-direction: column">
                   <sc-if value="{{g.gap}}" hint-placeholder-val="{{false}}">
