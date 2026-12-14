@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Action sheet · demo</title>
+<title>Action sheet · demo v1.0</title>
 <!--
   Demo viewer only. Shows Main.dc.html inside an iPhone 13 frame, scaled to fit the window.
   The app itself (Main.dc.html) has no frame code: open it directly for the plain screen.
@@ -41,7 +41,7 @@
     <div class="phone">
       <div class="screen">
         <div class="notch" aria-hidden="true"></div>
-        <iframe src="Main.dc.html?v=0ede102" title="Action sheet prototype"></iframe>
+        <iframe src="Main.dc.html?v=1.0" title="Action sheet prototype v1.0"></iframe>
       </div>
     </div>
   </div>
@@ -49,7 +49,8 @@
 <div class="viewer-bar" aria-label="Demo viewer">
   <button type="button" id="btn-frame">Phone frame</button>
   <button type="button" id="btn-bare">No frame</button>
-  <a href="Main.dc.html">Open app only</a>
+  <a href="Main.dc.html?v=1.0">Open app only</a>
+  <span>v1.0</span>
 </div>
 <script>
   (function () {

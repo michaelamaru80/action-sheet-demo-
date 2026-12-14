@@ -49,7 +49,10 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
   <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 100px; z-index: 80; pointer-events: none; background: #000000"></div>
 
   <!-- ============ SCREEN BEHIND (left blank on purpose; only the sheet is in scope) ============ -->
-  <main aria-label="Inbound" style="flex: 1 1 auto; min-height: 0; padding-top: 47px"></main>
+  <main aria-label="Inbound" style="flex: 1 1 auto; min-height: 0; padding-top: 47px">
+    <!-- Prototype version label (prototype chrome, not product UI). -->
+    <div class="text-xs font-medium" style="padding: 16px 20px 0; color: var(--color-text-quaternary)">Action sheet prototype · v1.0</div>
+  </main>
 
   <!-- ============ BOTTOM BAR (copied from the Mobile Pickup Queue) ============ -->
   <nav aria-label="Main" style="flex: 0 0 auto; position: relative; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; height: 83px; box-sizing: border-box; padding: 0 4px 34px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 -1px 0 rgba(10, 13, 18, 0.06)">
