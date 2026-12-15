@@ -85,7 +85,7 @@
     var head = p.title ? h('div', { style: { display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) 44px', alignItems: 'center', padding: '8px 12px 12px', borderBottom: p.divider === false ? 0 : '1px solid ' + T.border2 } },
       h('div'),
       h('div', { style: { textAlign: 'center', fontSize: 18, lineHeight: '28px', fontWeight: 600, color: T.text } }, p.title),
-      p.onClose ? h('button', { type: 'button', 'aria-label': 'Close', onClick: p.onClose, style: { width: 44, height: 44, border: 0, borderRadius: 8, background: 'transparent', color: T.fg4, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 } }, icon(I.XClose, 24)) : h('div')
+      p.onClose ? h('button', { type: 'button', 'aria-label': 'Close', className: 'um-sheet-close', onClick: p.onClose, style: { width: 44, height: 44, border: 0, borderRadius: 8, background: 'transparent', color: T.fg2, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 } }, icon(I.XClose, 24)) : h('div')
     ) : null;
     return h('div', { style: { position: 'absolute', inset: 0, fontFamily: T.font, zIndex: p.zIndex || 40 } },
       h('button', { type: 'button', 'aria-label': 'Close', onClick: p.onClose, tabIndex: -1, className: 'um-sheet-scrim', style: { position: 'absolute', inset: 0, border: 0, padding: 0, background: T.overlay, cursor: 'default' } }),
@@ -279,12 +279,17 @@
     return h('button', { type: 'button', role: 'checkbox', 'aria-checked': sel, 'aria-label': p.label, onClick: p.onToggle, className: p.className, style: { flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: size + 8, minHeight: Math.max(44, size + 8), padding: 0, border: 0, background: 'none', cursor: 'pointer' } }, tile);
   }
 
-  /* ActionSheetRow — one 56px row in an action sheet. */
+  /* ActionSheetRow — one row in an action sheet: 56px, or taller with a description line. No chevron: every row is an action.
+     Optional: description (second line, text-sm tertiary), badge (text in an Untitled BadgeWithDot, gray, at the end),
+     disabled (aria-disabled + 50% opacity like Untitled's disabled controls; still pressable so the product can explain why). */
   function ActionSheetRow(p) {
     var color = p.destructive ? 'var(--color-text-error-primary, #d92d20)' : T.text;
-    return h('button', { type: 'button', onClick: p.onPress, onMouseEnter: function (e) { e.currentTarget.style.background = T.bgHover; }, onMouseLeave: function (e) { e.currentTarget.style.background = 'transparent'; }, style: { width: '100%', height: 56, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 0, borderBottom: p.divider === false ? 0 : '1px solid ' + T.border2, background: 'transparent', fontFamily: T.font, fontSize: 16, lineHeight: '24px', fontWeight: 500, color: color, textAlign: 'left', cursor: 'pointer' } },
-      p.icon ? h('span', { style: { color: p.destructive ? color : 'var(--color-fg-tertiary, #535862)', display: 'flex' } }, icon(p.icon, 20)) : null,
-      h('span', { style: { flex: 1 } }, p.label),
+    var two = !!p.description;
+    var Badge = window.UntitledUI && window.UntitledUI.BadgeWithDot;
+    return h('button', { type: 'button', onClick: p.onPress, 'aria-disabled': p.disabled ? 'true' : undefined, onMouseEnter: function (e) { e.currentTarget.style.background = T.bgHover; }, onMouseLeave: function (e) { e.currentTarget.style.background = 'transparent'; }, style: { width: '100%', minHeight: 56, height: two ? 'auto' : 56, display: 'flex', alignItems: 'center', gap: 12, padding: two ? '6px 0' : 0, border: 0, borderBottom: p.divider === false ? 0 : '1px solid ' + T.border2, background: 'transparent', fontFamily: T.font, fontSize: 16, lineHeight: '24px', fontWeight: 500, color: color, textAlign: 'left', cursor: 'pointer', opacity: p.disabled ? 0.5 : 1 } },
+      p.icon ? h('span', { 'aria-hidden': true, style: { color: p.destructive ? color : 'var(--color-fg-tertiary, #535862)', display: 'flex' } }, icon(p.icon, 20)) : null,
+      h('span', { style: { flex: 1, minWidth: 0 } }, two ? [h('span', { key: 'l', style: { display: 'block' } }, p.label), h('span', { key: 'd', style: { display: 'block', fontSize: 14, lineHeight: '20px', fontWeight: 400, color: T.text3 } }, p.description)] : p.label),
+      p.badge ? (Badge ? h(Badge, { type: 'modern', color: 'gray', size: 'sm' }, p.badge) : h('span', { style: { fontSize: 12, lineHeight: '18px', fontWeight: 500, color: T.text3 } }, p.badge)) : null,
       p.trailing ? h('span', { style: { fontSize: 14, color: T.text3, fontWeight: 400 } }, p.trailing) : null
     );
   }

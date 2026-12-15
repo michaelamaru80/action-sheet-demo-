@@ -32,6 +32,12 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){.arow button,.qa-btn .qa-ic{transition:none}}
 .arow button:focus-visible,.qa-btn:focus-visible,.nav-btn:focus-visible,.fab:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 .scroll>*{flex-shrink:0}
+/* Pressed state for tab bar, + and the sheet's close (same tint as the rows). */
+.nav-btn,.um-sheet-close{transition:background-color 150ms ease-out}
+.nav-btn.is-pressed,.um-sheet-close.is-pressed{background:var(--color-bg-primary_hover) !important;transition:none}
+.fab{transition:filter 150ms ease-out}
+.fab.is-pressed{filter:brightness(.85);transition:none}
+@media (prefers-reduced-motion: reduce){.nav-btn,.um-sheet-close,.fab{transition:none}}
 </style>
 </helmet>
 
@@ -51,7 +57,7 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
   <!-- ============ SCREEN BEHIND (left blank on purpose; only the sheet is in scope) ============ -->
   <main aria-label="Inbound" style="flex: 1 1 auto; min-height: 0; padding-top: 47px">
     <!-- Prototype version label (prototype chrome, not product UI). -->
-    <div class="text-xs font-medium" style="padding: 16px 20px 0; color: var(--color-text-quaternary)">Action sheet prototype · v1.0</div>
+    <div class="text-xs font-medium" style="padding: 16px 20px 0; color: var(--color-text-quaternary)">Action sheet prototype · v1.1</div>
   </main>
 
   <!-- ============ BOTTOM BAR (copied from the Mobile Pickup Queue) ============ -->
@@ -81,20 +87,31 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
       <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Actions" size="full" padding="0" on-close="{{closeSheet}}">
         <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; font-family: Inter, sans-serif">
 
-          <!-- Fixed top: quick actions -->
-          <div style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 16px">
-            <div style="display: flex; gap: 8px">
-              <button type="button" class="qa-btn text-sm font-medium" onClick="{{quick.scan}}" style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); cursor: pointer">
+          <!-- Quick actions (same pattern as the package actions sheet). Fixed above the list. Each is as wide as its label, 72pt minimum; the row scrolls sideways when they do not all fit. -->
+          <div class="qa-row" role="group" aria-label="Quick actions" style="flex: 0 0 auto; display: flex; gap: 8px; padding: 16px 20px; overflow-x: auto; overscroll-behavior-x: contain">
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{quick.scan}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); cursor: pointer">
                 <span class="qa-ic shadow-xs-skeuomorphic" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-brand-solid); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
                   <x-import component-from-global-scope="UntitledUI.Icons.Scan" class="size-6" aria-hidden="true"></x-import>
                 </span>Scan
               </button>
-              <button type="button" class="qa-btn text-sm font-medium" onClick="{{quick.find}}" style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); cursor: pointer">
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{quick.find}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); cursor: pointer">
                 <span class="qa-ic shadow-xs-skeuomorphic" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-brand-solid); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
                   <x-import component-from-global-scope="UntitledUI.Icons.SearchLg" class="size-6" aria-hidden="true"></x-import>
                 </span>Find
               </button>
-            </div>
+              <!-- Example circles: only here to show the sideways scroll. Do not build. -->
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{dead}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: center; cursor: pointer">
+                <span class="qa-ic" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-quaternary); display: flex; align-items: center; justify-content: center"></span>Example
+              </button>
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{dead}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: center; cursor: pointer">
+                <span class="qa-ic" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-quaternary); display: flex; align-items: center; justify-content: center"></span>Example
+              </button>
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{dead}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: center; cursor: pointer">
+                <span class="qa-ic" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-quaternary); display: flex; align-items: center; justify-content: center"></span>Example
+              </button>
+              <button type="button" class="qa-btn text-sm font-medium" onClick="{{dead}}" style="min-width: 72px; flex: 0 0 auto; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: center; cursor: pointer">
+                <span class="qa-ic" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-quaternary); display: flex; align-items: center; justify-content: center"></span>Example
+              </button>
           </div>
 
           <!-- One scrolling list: Inbound, then Outbound. Each band pins to the top while you scroll its part; the next band pushes it up. -->
@@ -139,11 +156,8 @@ button,a,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
 
   <!-- ============ TOAST (dark, same as the Mobile Pickup Queue) ============ -->
   <sc-if value="{{toast.show}}" hint-placeholder-val="{{false}}">
-    <div role="status" aria-live="polite" style="position: absolute; left: 16px; right: 16px; bottom: {{toast.bottom}}; z-index: 78; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 6px 4px 16px; box-sizing: border-box; border-radius: 12px; background: var(--color-bg-primary-solid); color: #FFFFFF; box-shadow: 0 20px 24px -4px rgba(10, 13, 18, 0.12), 0 8px 8px -4px rgba(10, 13, 18, 0.04)">
-      <span style="display: flex; flex: 0 0 auto; color: rgba(255, 255, 255, 0.8)">
-        <x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-5" aria-hidden="true"></x-import>
-      </span>
-      <span class="text-md font-semibold" style="flex: 1 1 auto; min-width: 0; padding: 10px 0">{{toast.text}}</span>
+    <div style="position: absolute; left: 16px; right: 16px; bottom: {{toast.bottom}}; z-index: 78">
+      <x-import component-from-global-scope="UntitledMobile.DarkToast" variant="neutral" text="{{toast.text}}"></x-import>
     </div>
   </sc-if>
 </div>
@@ -160,7 +174,7 @@ class Component extends DCLogic {
   installPress() {
     if (typeof document === 'undefined') return;
     const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const sel = '.arow button, .qa-btn';
+    const sel = '.arow button, .qa-btn, .nav-btn, .fab, .um-sheet-close';
     const down = (e) => { const el = e.target && e.target.closest ? e.target.closest(sel) : null; if (!el) return; clearTimeout(el._pressT); el.classList.add('is-pressed'); };
     const up = () => { document.querySelectorAll('.is-pressed').forEach((el) => { clearTimeout(el._pressT); el._pressT = setTimeout(() => el.classList.remove('is-pressed'), reduce() ? 0 : 150); }); };
     document.addEventListener('pointerdown', down, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
